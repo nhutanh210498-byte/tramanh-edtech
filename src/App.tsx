@@ -103,6 +103,26 @@ export default function App() {
     ? content.gallery 
     : content.gallery.filter(item => item.category === activeCategory);
 
+  const handleImageUpload = (
+    file: File | undefined, 
+    callback: (base64: string) => void
+  ) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      triggerToast("⚠️ Định dạng file không hợp lệ! Vui lòng chọn ảnh PNG, JPG hoặc JPEG.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const base64 = e.target?.result as string;
+      if (base64) {
+        callback(base64);
+        triggerToast("📸 Tải và cập nhật tài nguyên ảnh thành công!");
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const updatePendingHero = (field: keyof typeof content.hero, value: string) => {
     setPendingContent(prev => ({
       ...prev,
@@ -172,12 +192,12 @@ export default function App() {
       </AnimatePresence>
 
       {/* Floating Sparkles & Light Spots in background */}
-      <div className="absolute top-[10%] left-[8%] w-[500px] h-[500px] bg-sky-500/10 rounded-full blur-[120px] pointer-events-none"></div>
-      <div className="absolute top-[40%] right-[-5%] w-[600px] h-[600px] bg-brand-600/10 rounded-full blur-[150px] pointer-events-none"></div>
-      <div className="absolute bottom-[15%] left-[-10%] w-[500px] h-[500px] bg-indigo-600/10 rounded-full blur-[130px] pointer-events-none"></div>
+      <div className="absolute top-[10%] left-[8%] w-[500px] h-[500px] bg-brand-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+      <div className="absolute top-[40%] right-[-5%] w-[600px] h-[600px] bg-amber-500/10 rounded-full blur-[150px] pointer-events-none"></div>
+      <div className="absolute bottom-[15%] left-[-10%] w-[500px] h-[500px] bg-brand-500/10 rounded-full blur-[130px] pointer-events-none"></div>
 
       {/* Top Notification Bar with modern high-tech visual */}
-      <div className="bg-gradient-to-r from-brand-900 via-indigo-950 to-slate-950 text-white text-[11px] md:text-xs py-2.5 px-4 text-center font-semibold border-b border-white/5 flex justify-center items-center gap-3 backdrop-blur-md">
+      <div className="bg-gradient-to-r from-brand-900 via-brand-950 to-slate-950 text-white text-[11px] md:text-xs py-2.5 px-4 text-center font-semibold border-b border-white/5 flex justify-center items-center gap-3 backdrop-blur-md">
         <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-brand-500 rounded text-[9px] uppercase font-black tracking-widest animate-pulse">
           PREMIUM SERVICE
         </span>
@@ -192,7 +212,7 @@ export default function App() {
           <a href="#hero" className="flex items-center gap-3 group">
             <div className="relative h-16 flex items-center justify-center transition-all">
               <img 
-                src="/logo.png" 
+                src={content.logoUrl || "/logo.png"} 
                 alt="Trâm Anh EDTECH" 
                 className="h-14 w-auto object-contain drop-shadow-[0_0_15px_rgba(245,158,11,0.25)] group-hover:scale-105 transition-transform duration-300"
                 referrerPolicy="no-referrer"
@@ -373,7 +393,7 @@ export default function App() {
                   <span className="block bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">
                     {content.hero.title}
                   </span>
-                  <span className="block mt-2 bg-gradient-to-r from-brand-400 via-sky-400 to-indigo-400 bg-clip-text text-transparent drop-shadow-[0_0_15px_rgba(14,165,233,0.3)] font-black text-3xl sm:text-4xl md:text-5xl tracking-widest leading-normal">
+                  <span className="block mt-2 bg-gradient-to-r from-yellow-400 via-amber-400 to-brand-500 bg-clip-text text-transparent drop-shadow-[0_0_15px_rgba(245,158,11,0.25)] font-black text-3xl sm:text-4xl md:text-5xl tracking-widest leading-normal">
                     {content.hero.subtitle}
                   </span>
                 </h1>
@@ -387,7 +407,7 @@ export default function App() {
               <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
                 <a 
                   href="#contact" 
-                  className="w-full sm:w-auto px-10 py-4.5 bg-gradient-to-r from-brand-500 via-sky-500 to-indigo-600 hover:from-brand-600 hover:to-indigo-700 text-white font-extrabold rounded-2xl text-center shadow-[0_0_30px_rgba(14,165,233,0.3)] hover:shadow-[0_0_40px_rgba(14,165,233,0.5)] transform hover:-translate-y-1 transition-all flex items-center justify-center gap-2.5 text-sm sm:text-base cursor-pointer"
+                  className="w-full sm:w-auto px-10 py-4.5 bg-gradient-to-r from-brand-600 via-orange-500 to-amber-500 hover:from-brand-500 hover:to-amber-400 text-white font-extrabold rounded-2xl text-center shadow-[0_0_30px_rgba(220,38,38,0.3)] hover:shadow-[0_0_40px_rgba(245,158,11,0.5)] transform hover:-translate-y-1 transition-all flex items-center justify-center gap-2.5 text-sm sm:text-base cursor-pointer"
                 >
                   <Phone className="w-5 h-5 text-white animate-pulse" />
                   <span>{content.hero.ctaContact}</span>
@@ -430,7 +450,7 @@ export default function App() {
               <div className="relative w-full aspect-square max-w-[460px] mx-auto">
                 
                 {/* Decorative Neon Ring */}
-                <div className="absolute inset-0 bg-gradient-to-tr from-brand-500 via-indigo-600 to-pink-500 rounded-3xl opacity-30 blur-[15px] animate-pulse-slow"></div>
+                <div className="absolute inset-0 bg-gradient-to-tr from-brand-500 via-amber-500 to-rose-600 rounded-3xl opacity-30 blur-[15px] animate-pulse-slow"></div>
                 
                 {/* Image Inner Container */}
                 <div className="absolute inset-[3px] bg-slate-950 rounded-[21px] overflow-hidden border border-white/10 shadow-2xl">
@@ -514,7 +534,7 @@ export default function App() {
                 {content.about.features.map((feat, i) => (
                   <div key={i} className="p-5 rounded-2xl bg-slate-900/60 border border-white/5 backdrop-blur-sm hover:border-brand-500/20 transition-all flex flex-col justify-between">
                     <div>
-                      <div className="w-10 h-10 rounded-lg bg-indigo-950 bg-gradient-to-br from-brand-500/20 to-indigo-900/40 flex items-center justify-center text-brand-400 mb-4 border border-brand-500/20">
+                      <div className="w-10 h-10 rounded-lg bg-brand-950 bg-gradient-to-br from-brand-500/20 to-amber-900/40 flex items-center justify-center text-brand-400 mb-4 border border-brand-500/20">
                         <DynamicIcon name={feat.icon} className="w-5 h-5" />
                       </div>
                       <h3 className="font-extrabold text-sm text-slate-100 mb-1 leading-snug">{feat.title}</h3>
@@ -534,7 +554,7 @@ export default function App() {
       <section id="services" className="py-20 md:py-32 bg-slate-950 relative">
         {/* Abstract lights background */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[1px] bg-gradient-to-r from-transparent via-brand-500/50 to-transparent"></div>
-        <div className="absolute top-[10%] right-[-10%] w-96 h-96 bg-indigo-600/5 rounded-full blur-[110px] pointer-events-none"></div>
+        <div className="absolute top-[10%] right-[-10%] w-96 h-96 bg-amber-600/5 rounded-full blur-[110px] pointer-events-none"></div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           
@@ -544,7 +564,7 @@ export default function App() {
               CHUYÊN MÔN TOÀN DIỆN
             </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight bg-gradient-to-b from-white to-slate-300 bg-clip-text text-transparent">
-              Danh Mục Dịch Vụ Hỗ Trợ Chuyên Nghiệp
+              NHỮNG CÔNG VIỆC CẦN HỖ TRỢ
             </h2>
             <p className="text-slate-400 text-sm sm:text-base">
               Chúng tôi đắc lực hỗ trợ thầy cô vượt qua các rào cản công cụ, tiết kiệm tối đa thời gian để tập trung 100% vào việc phát triển năng lực tư duy cho lớp trẻ thơ.
@@ -566,7 +586,7 @@ export default function App() {
                   
                   {/* Card header elements */}
                   <div className="flex justify-between items-start mb-6">
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-brand-500 to-indigo-600 text-white flex items-center justify-center shadow-[0_4px_10px_rgba(14,165,233,0.2)] group-hover:scale-110 transition-transform duration-300">
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-brand-500 to-amber-500 text-white flex items-center justify-center shadow-[0_4px_10px_rgba(220,38,38,0.2)] group-hover:scale-110 transition-transform duration-300">
                       <DynamicIcon name={srv.icon} className="w-6 h-6" />
                     </div>
                     <span className="px-3 py-1 rounded-full bg-brand-500/10 text-[10px] font-black text-brand-400 uppercase tracking-widest border border-brand-500/20">
@@ -628,7 +648,7 @@ export default function App() {
               VÌ SAO CHỌN CHÚNG TÔI
             </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight">
-              Lựa Chọn Số Một Của Giáo Viên Vĩnh Long
+              LỰA CHỌN TỐI ƯU CỦA THẦY CÔ
             </h2>
             <p className="text-slate-400 text-sm sm:text-base">
               Sở dĩ hàng trăm nhà giáo đã đặt trọn niềm tin lựa chọn Trâm Anh EDTECH đồng hành suốt quá trình giảng dạy.
@@ -1075,7 +1095,7 @@ export default function App() {
                     type="password" 
                     value={adminPassword}
                     onChange={(e) => setAdminPassword(e.target.value)}
-                    placeholder="Mẹo: nguyennhutanh2104" 
+                    placeholder="Nhập mật mật mã quản trị..." 
                     className="w-full px-4 py-3 bg-slate-950 text-white border border-slate-800 rounded-xl focus:outline-none focus:border-brand-500 text-sm"
                     autoFocus
                   />
@@ -1088,7 +1108,7 @@ export default function App() {
 
                 <button 
                   type="submit" 
-                  className="w-full py-3.5 bg-gradient-to-r from-brand-500 to-indigo-600 hover:from-brand-600 hover:to-indigo-700 text-white font-extrabold text-sm rounded-xl transition-all shadow-md shadow-brand-500/15 cursor-pointer"
+                  className="w-full py-3.5 bg-gradient-to-r from-brand-600 to-amber-500 hover:from-brand-500 hover:to-amber-400 text-white font-extrabold text-sm rounded-xl transition-all shadow-md shadow-brand-500/15 cursor-pointer"
                 >
                   Xác thực danh tính
                 </button>
@@ -1207,7 +1227,7 @@ export default function App() {
                       ></textarea>
                     </div>
 
-                    <div className="grid md:grid-cols-3 gap-4">
+                    <div className="grid md:grid-cols-2 gap-4">
                       <div className="space-y-1.5">
                         <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Nút liên hệ liên kết:</label>
                         <input 
@@ -1226,14 +1246,57 @@ export default function App() {
                           className="w-full px-4 py-2.5 bg-slate-950 text-white rounded-xl border border-slate-800 focus:outline-none"
                         />
                       </div>
+                    </div>
+
+                    <div className="space-y-4 pt-2 border-t border-white/5">
                       <div className="space-y-1.5">
-                        <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Đường dẫn ảnh nền banner (URL):</label>
-                        <input 
-                          type="text" 
-                          value={pendingContent.hero.imageUrl}
-                          onChange={(e) => updatePendingHero("imageUrl", e.target.value)}
-                          className="w-full px-4 py-2.5 bg-slate-950 text-white rounded-xl border border-slate-800 focus:outline-none focus:border-brand-500 text-xs"
-                        />
+                        <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Logo thương hiệu (PNG / URL):</label>
+                        <div className="flex gap-2">
+                          <input 
+                            type="text" 
+                            placeholder="Đầy đủ URL hoặc tự động nạp Base64 khi tải file..."
+                            value={pendingContent.logoUrl || ""}
+                            onChange={(e) => setPendingContent(prev => ({ ...prev, logoUrl: e.target.value }))}
+                            className="flex-1 px-4 py-2.5 bg-slate-950 text-white rounded-xl border border-slate-800 focus:outline-none focus:border-brand-500 text-xs"
+                          />
+                          <label className="shrink-0 px-4 py-2.5 bg-gradient-to-r from-brand-600 to-amber-500 hover:from-brand-500 hover:to-amber-400 text-white font-extrabold text-xs rounded-xl cursor-pointer shadow transition-all flex items-center justify-center">
+                            <span>Tải logo PNG</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                handleImageUpload(file, (base64) => setPendingContent(prev => ({ ...prev, logoUrl: base64 })));
+                              }}
+                            />
+                          </label>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest font-sans">Ảnh nền Banner Hero (PNG / URL):</label>
+                        <div className="flex gap-2">
+                          <input 
+                            type="text" 
+                            placeholder="Đầy đủ URL hoặc tự động nạp Base64..."
+                            value={pendingContent.hero.imageUrl}
+                            onChange={(e) => updatePendingHero("imageUrl", e.target.value)}
+                            className="flex-1 px-4 py-2.5 bg-slate-950 text-white rounded-xl border border-slate-800 focus:outline-none focus:border-brand-500 text-xs"
+                          />
+                          <label className="shrink-0 px-4 py-2.5 bg-gradient-to-r from-brand-600 to-amber-500 hover:from-brand-500 hover:to-amber-400 text-white font-extrabold text-xs rounded-xl cursor-pointer shadow transition-all flex items-center justify-center">
+                            <span>Tải ảnh Banner</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                handleImageUpload(file, (base64) => updatePendingHero("imageUrl", base64));
+                              }}
+                            />
+                          </label>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -1273,13 +1336,28 @@ export default function App() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">URL Hình ảnh trực quan (Giới thiệu):</label>
-                      <input 
-                        type="text" 
-                        value={pendingContent.about.imageUrl}
-                        onChange={(e) => updatePendingAbout("imageUrl", e.target.value)}
-                        className="w-full px-4 py-2.5 bg-slate-950 text-white rounded-xl border border-slate-800 text-xs"
-                      />
+                      <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Hình ảnh Giới thiệu (About Image - PNG / URL):</label>
+                      <div className="flex gap-2">
+                        <input 
+                          type="text" 
+                          placeholder="Link ảnh hoặc chọn tải File ảnh..."
+                          value={pendingContent.about.imageUrl}
+                          onChange={(e) => updatePendingAbout("imageUrl", e.target.value)}
+                          className="flex-1 px-4 py-2.5 bg-slate-950 text-white rounded-xl border border-slate-800 text-xs focus:outline-none focus:border-brand-500"
+                        />
+                        <label className="shrink-0 px-4 py-2.5 bg-gradient-to-r from-brand-600 to-amber-500 hover:from-brand-500 hover:to-amber-400 text-white font-extrabold text-xs rounded-xl cursor-pointer shadow transition-all flex items-center justify-center">
+                          <span>Tải ảnh Giới thiệu</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              handleImageUpload(file, (base64) => updatePendingAbout("imageUrl", base64));
+                            }}
+                          />
+                        </label>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -1337,7 +1415,7 @@ export default function App() {
 
                 {editTab === "gallery" && (
                   <div className="space-y-6">
-                    <p className="text-xs text-amber-400 font-semibold">Tùy chỉnh trực quan URL ảnh hiển thị tại mục Thư viện mẫu:</p>
+                    <p className="text-xs text-amber-400 font-semibold uppercase tracking-wider">Tùy chỉnh hình ảnh trực quan tại mục Thư viện mẫu (Tải file PNG hoặc nhập URL):</p>
                     <div className="grid md:grid-cols-2 gap-6">
                       {pendingContent.gallery.map((item) => (
                         <div key={item.id} className="p-4 bg-slate-950 rounded-2xl border border-slate-800 space-y-3">
@@ -1347,28 +1425,42 @@ export default function App() {
                               type="text" 
                               value={item.category}
                               onChange={(e) => updatePendingGalleryItem(item.id, "category", e.target.value)}
-                              className="px-2 py-0.5 bg-slate-900 border border-slate-800 text-brand-400 rounded text-[11px] font-bold text-right"
+                              className="px-2 py-0.5 bg-slate-900 border border-slate-800 text-brand-400 rounded text-[11px] font-bold text-right focus:outline-none"
                             />
                           </div>
 
                           <div className="space-y-1.5">
-                            <label className="text-[10px] text-slate-500 font-bold">Mô tả bức ảnh:</label>
+                            <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Mô tả bức ảnh:</label>
                             <input 
                               type="text" 
                               value={item.title}
                               onChange={(e) => updatePendingGalleryItem(item.id, "title", e.target.value)}
-                              className="w-full px-3 py-1.5 bg-slate-900 text-white rounded-lg border border-slate-800 text-xs"
+                              className="w-full px-3 py-1.5 bg-slate-900 text-white rounded-lg border border-slate-800 text-xs focus:outline-none focus:border-brand-500"
                             />
                           </div>
 
                           <div className="space-y-1.5">
-                            <label className="text-[10px] text-slate-500 font-bold">Đường dẫn hình ảnh (URL):</label>
-                            <input 
-                              type="text" 
-                              value={item.imageUrl}
-                              onChange={(e) => updatePendingGalleryItem(item.id, "imageUrl", e.target.value)}
-                              className="w-full px-3 py-1.5 bg-slate-900 text-white rounded-lg border border-slate-800 text-xs"
-                            />
+                            <label className="text-[10px] text-slate-450 font-bold uppercase tracking-wider block">Hình ảnh (PNG / URL):</label>
+                            <div className="flex gap-2">
+                              <input 
+                                type="text" 
+                                value={item.imageUrl}
+                                onChange={(e) => updatePendingGalleryItem(item.id, "imageUrl", e.target.value)}
+                                className="flex-1 px-3 py-1.5 bg-slate-900 text-white rounded-lg border border-slate-800 text-xs focus:outline-none"
+                              />
+                              <label className="shrink-0 px-3 py-1 bg-gradient-to-r from-brand-600 to-amber-500 hover:from-brand-500 hover:to-amber-400 text-white font-extrabold text-[11px] rounded-lg cursor-pointer shadow transition-all flex items-center justify-center">
+                                <span>Tải lên</span>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    handleImageUpload(file, (base64) => updatePendingGalleryItem(item.id, "imageUrl", base64));
+                                  }}
+                                />
+                              </label>
+                            </div>
                           </div>
                         </div>
                       ))}

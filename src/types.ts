@@ -58,6 +58,7 @@ export interface ContactInfo {
 }
 
 export interface WebContent {
+  logoUrl: string;
   hero: HeroSection;
   about: AboutSection;
   services: ServiceItem[];
@@ -68,6 +69,7 @@ export interface WebContent {
 }
 
 export const DEFAULT_CONTENT: WebContent = {
+  logoUrl: "",
   hero: {
     title: "TRÂM ANH EDTECH",
     subtitle: "HỖ TRỢ CÔNG NGHỆ GIÁO DỤC",
