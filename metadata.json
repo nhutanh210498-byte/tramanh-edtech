@@ -1,0 +1,6 @@
+{
+  "name": "Trâm Anh EDTECH",
+  "description": "Hỗ trợ công nghệ giáo dục chuyên nghiệp tại Vĩnh Long",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
